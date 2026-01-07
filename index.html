@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>王芸薇 | 无线工程师</title>
+    <style>
+        /* --- 全局设置 --- */
+        :root {
+            --primary-color: #00f2ff;
+            /* 科技青 */
+            --bg-color: #0b1021;
+            /* 深空蓝 */
+            --text-color: #e2e8f0;
+            --card-bg: rgba(255, 255, 255, 0.05);
+        }
+
+        body {
+            margin: 0;
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+            transition: 0.3s;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        /* --- 动态背景 Canvas --- */
+        #bgCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            /* 放在最底层 */
+        }
+
+        /* --- 导航栏 --- */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 50px;
+            background: rgba(11, 16, 33, 0.8);
+            backdrop-filter: blur(10px);
+            position: fixed;
+            width: calc(100% - 100px);
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .nav-links a {
+            margin-left: 30px;
+            font-size: 16px;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-color);
+        }
+
+        /* --- 主容器 --- */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 100px 20px 50px;
+        }
+
+        /* --- Hero 区域 (个人简介) --- */
+        .hero {
+            height: 90vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .hero h1 {
+            font-size: 60px;
+            margin: 0;
+            background: linear-gradient(to right, #fff, var(--primary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero h2 {
+            font-size: 32px;
+            font-weight: 300;
+            color: #94a3b8;
+            margin-top: 10px;
+        }
+
+        .hero p {
+            max-width: 600px;
+            font-size: 18px;
+            color: #cbd5e1;
+            margin-top: 20px;
+        }
+
+        .btn {
+            margin-top: 40px;
+            padding: 12px 30px;
+            background: transparent;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .btn:hover {
+            background: var(--primary-color);
+            color: #000;
+            box-shadow: 0 0 20px rgba(0, 242, 255, 0.5);
+        }
+
+        /* --- 通用板块样式 --- */
+        section {
+            margin-bottom: 100px;
+            padding-top: 60px;
+        }
+
+        .section-title {
+            font-size: 30px;
+            border-left: 5px solid var(--primary-color);
+            padding-left: 15px;
+            margin-bottom: 40px;
+        }
+
+        /* --- 技能标签 --- */
+        .skills-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .skill-tag {
+            background: var(--card-bg);
+            padding: 10px 20px;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: 0.3s;
+        }
+
+        .skill-tag:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-3px);
+            background: rgba(0, 242, 255, 0.1);
+        }
+
+        /* --- 工作经历时间轴 --- */
+        .timeline-item {
+            position: relative;
+            padding-left: 40px;
+            margin-bottom: 50px;
+            border-left: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -6px;
+            top: 0;
+            width: 10px;
+            height: 10px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--primary-color);
+        }
+
+        .job-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .job-company {
+            color: var(--primary-color);
+            font-size: 16px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .job-desc {
+            color: #94a3b8;
+            font-size: 15px;
+        }
+
+        /* --- 联系方式 --- */
+        .contact-box {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .contact-links {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+        }
+
+        /* --- Footer --- */
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #555;
+            font-size: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* 手机适配 */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 40px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            /* 简单处理：手机隐藏导航 */
+            nav {
+                padding: 20px;
+                width: calc(100% - 40px);
+            }
+
+            .container {
+                padding: 80px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="bgCanvas"></canvas>
+
+    <nav>
+        <div class="logo">Wang.Wireless</div>
+        <div class="nav-links">
+            <a href="#about">关于我</a>
+            <a href="#skills">技术栈</a>
+            <a href="#experience">项目经历</a>
+            <a href="#contact">联系我</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <section id="about" class="hero">
+            <h3>你好，我是</h3>
+            <h1>王芸薇</h1>
+            <h2>无线通信工程师 / Wireless Engineer</h2>
+            <p>
+                致力于构建万物互联的数字未来。擅长 5G/6G 协议栈研发、无线射频优化及复杂网络环境下的信号处理。
+                用代码和波形，连接看不见的世界。
+            </p>
+            <a href="#contact" class="btn">联系我</a>
+        </section>
+
+        <section id="skills">
+            <div class="section-title">专业技能</div>
+            <div class="skills-grid">
+                <div class="skill-tag">5G NR Protocol</div>
+                <div class="skill-tag">LTE / WiFi 6 / WiFi 7</div>
+                <div class="skill-tag">MATLAB & Simulink</div>
+                <div class="skill-tag">Python 数据分析</div>
+                <div class="skill-tag">Embedded C/C++</div>
+                <div class="skill-tag">RF 射频仿真</div>
+                <div class="skill-tag">MIMO 技术</div>
+                <div class="skill-tag">OFDM 系统设计</div>
+                <div class="skill-tag">网络抓包与分析 (Wireshark)</div>
+            </div>
+        </section>
+
+        <section id="experience">
+            <div class="section-title">工作与项目经历</div>
+
+            <div class="timeline-item">
+                <span class="job-title">高级无线系统工程师</span>
+                <span class="job-company">某知名通信科技公司 | 2021 - 至今</span>
+                <p class="job-desc">
+                    负责下一代无线基站的物理层算法优化。主导了大规模 MIMO 波束成形技术的落地，提升了边缘用户速率 30%。
+                    参与 3GPP 标准化提案讨论，撰写相关技术专利 2 篇。
+                </p>
+            </div>
+
+            <div class="timeline-item">
+                <span class="job-title">射频研发工程师</span>
+                <span class="job-company">创新网络实验室 | 2018 - 2021</span>
+                <p class="job-desc">
+                    负责物联网(IoT)模组的射频电路设计与调试。解决了多频段干扰共存问题，将模组功耗降低了 15%。
+                    使用 ADS 和 HFSS 进行天线仿真与匹配电路设计。
+                </p>
+            </div>
+        </section>
+
+        <section id="contact">
+            <div class="section-title">联系我</div>
+            <div class="contact-box">
+                <p>无论是有项目合作，还是探讨无线技术，欢迎随时与我联系。</p>
+                <div class="contact-links">
+                    <a href="mailto:wangyunwei@example.com">📧 Email: wangyunwei@example.com</a>
+                    <a href="#">📱 WeChat: Wang_Wireless</a>
+                    <a href="#">👔 LinkedIn</a>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        &copy; 2023 王芸薇 Wang Yunwei. All Rights Reserved.
+    </footer>
+
+    <script>
+        // --- 动态背景脚本：模拟无线节点连接 ---
+        const canvas = document.getElementById('bgCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let width, height;
+        let particles = [];
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 1; // 速度
+                this.vy = (Math.random() - 0.5) * 1;
+                this.size = Math.random() * 2 + 1;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                // 碰到边界反弹
+                if (this.x < 0 || this.x > width) this.vx *= -1;
+                if (this.y < 0 || this.y > height) this.vy *= -1;
+            }
+
+            draw() {
+                ctx.fillStyle = 'rgba(0, 242, 255, 0.5)'; // 青色粒子
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            const particleCount = Math.floor(window.innerWidth / 10); // 根据屏幕宽度决定粒子数量
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+
+                // 连线逻辑：如果两个粒子距离近，就画线
+                for (let j = i; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < 120) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(0, 242, 255, ${1 - distance / 120})`; // 距离越远线越淡
+                        ctx.lineWidth = 0.5;
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        initParticles();
+        animate();
+    </script>
+</body>
+
+</html>
